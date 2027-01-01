@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深海捕鱼 · 捕鱼小游戏（Web 版）</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ocean-ambient" aria-hidden="true">
+    <span class="ambient-ray ray-1"></span>
+    <span class="ambient-ray ray-2"></span>
+    <span class="ambient-ray ray-3"></span>
+    <span class="ambient-bubble b1"></span>
+    <span class="ambient-bubble b2"></span>
+    <span class="ambient-bubble b3"></span>
+    <span class="ambient-bubble b4"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="22" stroke="url(#g)" stroke-width="2" opacity=".7"/>
+          <path d="M13 24c4-6 10-9 17-9 3 0 5 .7 7 2l5-4v22l-5-4c-2 1.3-4 2-7 2-7 0-13-3-17-9Z" fill="url(#g)"/>
+          <circle cx="19" cy="22" r="1.8" fill="#06263a"/>
+          <defs><linearGradient id="g" x1="8" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#6ee7f9"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <h1>深海捕鱼</h1>
+        <p>DEEP SEA FISHING · 本地存档版</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div id="serverStatus" class="status-pill connecting">
+        <span class="status-dot"></span>
+        <span id="serverStatusText">正在连接本地服务…</span>
+      </div>
+      <button id="soundToggle" class="icon-btn" type="button" title="音效开关" aria-label="音效开关">
+        <span id="soundIcon">🔊</span>
+      </button>
+      <button id="helpToggle" class="ghost-btn" type="button">玩法说明</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card" aria-label="捕鱼游戏画面">
+      <div class="stage-head">
+        <div class="stage-title"><span class="live-dot"></span> 渔场实时画面</div>
+        <div class="stage-hint">炮台随指向调整方向 · 点击发射渔网 · 避开炸弹与水雷</div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gameCanvas"></canvas>
+        <div class="round-progress"><span id="roundProgressBar"></span></div>
+
+        <div class="hud hud-center" id="roundHud">
+          <div class="hud-item compact">
+            <span class="hud-label">本局剩余</span>
+            <strong class="hud-value timer" id="hudRoundTime">01:30</strong>
+          </div>
+        </div>
+        <div class="school-banner" id="schoolBanner" hidden>
+          <span class="school-icon">🐟</span>
+          <div>
+            <strong>鱼群来袭！</strong>
+            <span>大批鱼群涌入渔场，抓紧撒网捕获！</span>
+          </div>
+        </div>
+
+        <div class="hud hud-left">
+          <div class="hud-item">
+            <span class="hud-label">当前分数</span>
+            <strong class="hud-value" id="hudScore">0</strong>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-item">
+            <span class="hud-label">金币</span>
+            <strong class="hud-value gold" id="hudGold">0</strong>
+          </div>
+        </div>
+
+        <div class="hud hud-right">
+          <div class="hud-item compact">
+            <span class="hud-label">捕获</span>
+            <strong class="hud-value" id="hudCatch">0</strong>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-item compact">
+            <span class="hud-label">渔网</span>
+            <strong class="hud-value cyan" id="hudNet">小网</strong>
+          </div>
+        </div>
+
+        <div class="stage-overlay" id="pauseOverlay" hidden>
+          <div class="pause-box">
+            <span>⏸</span>
+            <strong>渔场已暂停</strong>
+            <button id="resumeBtn" class="primary-btn" type="button">继续捕捞</button>
+          </div>
+        </div>
+
+        <div class="stage-overlay" id="roundEndOverlay" hidden>
+          <div class="pause-box round-end-box">
+            <span class="end-icon">⏱</span>
+            <strong>本局时间到</strong>
+            <p class="end-sub">90 秒捕捞结束，可先保存本局成绩，再开启下一局</p>
+            <div class="end-stats">
+              <div><span>本局分数</span><b id="endScore">0</b></div>
+              <div><span>本局金币</span><b id="endGold" class="gold">0</b></div>
+              <div><span>捕获数量</span><b id="endCatch">0</b></div>
+            </div>
+            <div class="end-actions">
+              <button id="endSaveBtn" class="secondary-btn" type="button">保存本局存档</button>
+              <button id="nextRoundBtn" class="primary-btn" type="button">开始下一局</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+      </div>
+
+      <div class="stage-toolbar">
+        <div class="net-group" role="group" aria-label="渔网选择">
+          <button class="net-btn active" data-net="small" type="button"><span>小网</span><em>伤1 · 无限</em></button>
+          <button class="net-btn" data-net="medium" type="button"><span>中网</span><em>伤2 · 2 次</em></button>
+          <button class="net-btn" data-net="large" type="button"><span>大网</span><em>伤4 · 1 次</em></button>
+        </div>
+        <div class="toolbar-actions">
+          <button id="pauseBtn" class="ghost-btn small" type="button">暂停</button>
+          <button id="resetBtn" class="ghost-btn small" type="button">重新开局</button>
+        </div>
+      </div>
+      <div class="net-legend">
+        <span><b>小网</b>：伤害 1，最多命中 1 条 · 无限</span>
+        <span><b>中网</b>：伤害 2，最多命中 2 条 · 2 次</span>
+        <span><b>大网</b>：伤害 4，最多命中 4 条 · 1 次</span>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="panel save-panel">
+        <div class="panel-head">
+          <div>
+            <h2>存档管理</h2>
+            <p>写入 data/save.json · 固定 5 字段契约</p>
+          </div>
+          <span class="panel-tag">POST / PUT / GET</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>玩家昵称 <b class="req">*</b></span>
+            <input id="playerName" type="text" maxlength="24" placeholder="请输入玩家昵称" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>存档 ID <b class="req">*</b></span>
+            <div class="input-with-btn">
+              <input id="recordId" type="text" maxlength="48" placeholder="仅字母/数字/_/-" autocomplete="off" />
+              <button id="genIdBtn" class="mini-btn" type="button" title="生成新 ID">生成</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="snapshot-row">
+          <div class="snapshot"><span>将保存分数</span><strong id="snapScore">0</strong></div>
+          <div class="snapshot"><span>将保存金币</span><strong id="snapGold" class="gold">0</strong></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="createBtn" class="primary-btn" type="button">新建存档</button>
+          <button id="loadBtn" class="secondary-btn" type="button">读取存档</button>
+          <button id="updateBtn" class="secondary-btn" type="button">更新存档</button>
+        </div>
+
+        <div id="apiResult" class="api-result" hidden></div>
+      </section>
+
+      <section class="panel rank-panel">
+        <div class="panel-head">
+          <div>
+            <h2>排行榜</h2>
+            <p>固定样例数据 · 实时聚合为加深项</p>
+          </div>
+          <span class="panel-tag muted">样例</span>
+        </div>
+        <ol class="rank-list" id="rankList"></ol>
+      </section>
+
+      <section class="panel demo-panel">
+        <div class="panel-head">
+          <div>
+            <h2>失败路径速查</h2>
+            <p>一键验证后端错误码拦截</p>
+          </div>
+        </div>
+        <div class="demo-grid">
+          <button class="demo-btn" data-demo="missingName" type="button"><b>40002</b> 缺少昵称</button>
+          <button class="demo-btn" data-demo="duplicate" type="button"><b>40001</b> 重复 ID</button>
+          <button class="demo-btn" data-demo="badNumber" type="button"><b>40003</b> 负数金币</button>
+          <button class="demo-btn" data-demo="notFound" type="button"><b>40004</b> 不存在记录</button>
+          <button class="demo-btn wide" data-demo="extraField" type="button"><b>40005</b> 额外字段写入拦截</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>契约字段：<code>recordId</code> · <code>playerName</code> · <code>score</code> · <code>goldCoin</code> · <code>lastPlayAt</code></span>
+    <span>存档路径：<code>data/save.json</code> · 仅监听 <code>127.0.0.1</code></span>
+  </footer>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle">玩法与演示说明</h2>
+        <button id="closeHelp" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <h3>撒网捕捞与鱼种规则</h3>
+        <p>选择渔网后，底部<b>炮台会跟随鼠标/手指调整发射方向</b>，点击渔场即从炮台发射渔网，到达目标位置后张开。<b>任何渔网都能网住任意鱼种并扣除鱼的血条</b>，血条归零才算捕获；空网概率约 <b>35%</b>。</p>
+        <p><b>小网</b>伤害 1、最多同时命中 1 条，<b>一局无限使用</b>；<b>中网</b>伤害 2、最多命中 2 条，<b>一局限用 2 次</b>；<b>大网</b>伤害 4、最多命中 4 条，<b>一局限用 1 次</b>。大鱼血条更厚（鲨鱼 5 血、黄金龙鱼 4 血），可用小网多次磨血或大网快速收割。用完后按钮标记「已用」，下一局重置。</p>
+        <p><b>每局限时 90 秒</b>；每局还会触发<b>一次「鱼群来袭」</b>，届时弹出文字提醒并涌入大批鱼群，抓住机会多撒网。⚠️ 渔场中会漂浮<b>炸弹与水雷</b>，撒网罩到后<b>本局捕获量 -3、金币 -300</b>（最低为 0），请避开。</p>
+        <h3>存档主路径</h3>
+        <ol>
+          <li>填写昵称与存档 ID，点击「新建存档」调用 <code>POST /api/save</code>。</li>
+          <li>继续游玩后点击「更新存档」调用 <code>PUT /api/save</code>，修改分数与金币。</li>
+          <li>刷新页面或重启服务后，点击「读取存档」调用 <code>GET /api/save?recordId=…</code> 恢复进度。</li>
+        </ol>
+        <h3>失败路径</h3>
+        <p>不填昵称返回 <code>40002</code>；同一 ID 重复新建返回 <code>40001</code>；负数金币或超大分数返回 <code>40003</code>；更新不存在的 ID 返回 <code>40004</code>；携带契约外字段返回 <code>40005</code>。右侧「失败路径速查」可直接演示。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/game.js"></script>
+</body>
+</html>

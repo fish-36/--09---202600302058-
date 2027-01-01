@@ -1,0 +1,18 @@
+{
+  "records": [
+    {
+      "recordId": "demo-seed-001",
+      "playerName": "示例渔夫",
+      "score": 2680,
+      "goldCoin": 1850,
+      "lastPlayAt": "2026-12-26T00:00:00.000Z"
+    },
+    {
+      "recordId": "fish-my447cvk-jse9",
+      "playerName": "yuuuu",
+      "score": 25750,
+      "goldCoin": 16188,
+      "lastPlayAt": "2026-12-26T07:47:22.371636Z"
+    }
+  ]
+}

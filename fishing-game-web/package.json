@@ -1,0 +1,16 @@
+{
+  "name": "fishing-game-web",
+  "version": "1.0.0",
+  "description": "捕鱼小游戏（Web 版）：前端 Canvas 游戏 + Node.js 本地存档接口",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/pre-check.mjs",
+    "test": "node scripts/pre-check.mjs",
+    "prepare": "node -e \"try{require('husky')}catch(e){console.log('husky not installed, skip hook setup')}\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

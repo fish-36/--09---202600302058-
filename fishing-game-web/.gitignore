@@ -1,0 +1,28 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.tgz
+
+# 运行日志与临时文件
+*.log
+npm-debug.log*
+*.tmp
+data/save.json.tmp
+
+# Python 预览服务缓存
+__pycache__/
+*.py[cod]
+.venv/
+
+# 编辑器与 IDE 数据
+.vscode/
+.idea/
+.codebuddy/
+.DS_Store
+Thumbs.db
+
+# 提交用压缩包不入库，避免仓库体积膨胀
+*.zip
+
+# 说明：data/save.json 为契约要求的存档文件，保留在仓库中
